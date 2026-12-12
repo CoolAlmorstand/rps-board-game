@@ -43,6 +43,7 @@
 
   let tileRefs = $state<Record<string, TileApi | undefined>>({});
   let activeZone = $state<'blue' | 'red' | null>(null);
+  let revision = $state(0);
 
   function tileKey(col: number, row: number): string {
     return `${col}:${row}`;
@@ -56,6 +57,10 @@
     for (const tile of Object.values(tileRefs)) {
       tile?.highlightTile(false);
     }
+  }
+
+  export function refresh(): void {
+    revision += 1;
   }
 
   export function toggleZone(team: 'blue' | 'red'): void {
@@ -81,27 +86,29 @@
   }
 </script>
 
-<div
-  class="grid aspect-square w-full border-[3px] border-[#17130f] bg-[#17130f] p-1.5 shadow-[8px_8px_0_#17130f]"
-  style="grid-template-columns: repeat({board.cols}, minmax(0, 1fr))"
-  role="grid"
-  aria-label="Game board"
->
-  {#each displayRows as row (row)}
-    <div class="contents" role="row">
-      {#each Array(board.cols) as _, col (col)}
-        {@const tile = board.tiles[row][col]}
-        <Tile
-          {tile}
-          {col}
-          {row}
-          isDark={(row + col) % 2 === 1}
-          isSelected={selectedPiece?.col === col && selectedPiece?.row === row}
-          isLegalMove={legalMoveKeys.has(tileKey(col, row))}
-          onTileClick={onTileClick}
-          bind:this={tileRefs[tileKey(col, row)]}
-        />
-      {/each}
-    </div>
-  {/each}
-</div>
+{#key revision}
+  <div
+    class="grid aspect-square w-full border-[3px] border-[#17130f] bg-[#17130f] p-1.5 shadow-[8px_8px_0_#17130f]"
+    style="grid-template-columns: repeat({board.cols}, minmax(0, 1fr))"
+    role="grid"
+    aria-label="Game board"
+  >
+    {#each displayRows as row (row)}
+      <div class="contents" role="row">
+        {#each Array(board.cols) as _, col (col)}
+          {@const tile = board.tiles[row][col]}
+          <Tile
+            {tile}
+            {col}
+            {row}
+            isDark={(row + col) % 2 === 1}
+            isSelected={selectedPiece?.col === col && selectedPiece?.row === row}
+            isLegalMove={legalMoveKeys.has(tileKey(col, row))}
+            onTileClick={onTileClick}
+            bind:this={tileRefs[tileKey(col, row)]}
+          />
+        {/each}
+      </div>
+    {/each}
+  </div>
+{/key}
