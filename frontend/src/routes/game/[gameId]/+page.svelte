@@ -4,6 +4,7 @@
   import { SERVER_URL } from '$app/env/public';
   import {
     Board,
+    findBestMove,
     type ClientToServerEvents,
     type GameState,
     type GameStatus,
@@ -18,7 +19,8 @@
 
   const gameId = $derived(page.params.gameId ?? '');
   const isPassAndPlay = $derived(page.url.searchParams.get('mode') === 'pass-and-play');
-  const isOnline = $derived(!isPassAndPlay);
+  const isAi = $derived(page.url.searchParams.get('mode') === 'ai');
+  const isOnline = $derived(!isPassAndPlay && !isAi);
   const isCreator = $derived(page.url.searchParams.get('create') === '1');
 
   let activeTeam = $state<Team | null>(null);
@@ -32,6 +34,7 @@
   let players = $state<Record<Team, string | null>>({ blue: null, red: null });
   let gameError = $state('');
   let socket: Socket<ServerToClientEvents, ClientToServerEvents> | null = null;
+  let aiTimer: ReturnType<typeof setTimeout> | null = null;
 
   const perspectiveTeam = $derived(isPassAndPlay ? (autoFlip ? activeTeam : 'blue') : playerTeam);
   const displayTeam = $derived(isPassAndPlay ? activeTeam : playerTeam);
@@ -45,6 +48,7 @@
   const statusText = $derived.by(() => {
     if (winner) return `${winner} wins`;
     if (isWaiting) return opponentUsername ? 'Opponent disconnected. Waiting…' : 'Waiting for opponent…';
+    if (isAi && activeTeam === 'red') return 'AI is thinking…';
     if (isOnline && !isMyTurn) return `${activeTeam ?? 'Opponent'} is thinking…`;
     if (selectedPiece) return 'Pick a highlighted tile';
     return `Select a ${activeTeam ?? 'blue'} piece`;
@@ -54,6 +58,7 @@
     highlightTile: (col: number, row: number, shouldHighlight?: boolean) => void;
     clearHighlights: () => void;
     toggleZone: (team: 'blue' | 'red') => void;
+    refresh: () => void;
   };
 
   let boardView = $state<BoardApi>();
@@ -104,7 +109,46 @@
     clearSelection();
   }
 
+  function runAiTurn(): void {
+    if (!isAi || winner || gameStatus !== 'playing' || activeTeam !== 'red') return;
+
+    const move = findBestMove(board, 'red');
+
+    if (!move) {
+      winner = board.checkWinCondition().winner ?? null;
+      return;
+    }
+
+    board.movePiece(move.fromCol, move.fromRow, move.toCol, move.toRow);
+    board = Board.fromState(board.getState());
+    boardView?.refresh();
+    winner = board.checkWinCondition().winner ?? null;
+
+    if (!winner) {
+      activeTeam = 'blue';
+    }
+  }
+
+  function scheduleAiTurn(): void {
+    if (aiTimer) clearTimeout(aiTimer);
+
+    aiTimer = setTimeout(() => {
+      aiTimer = null;
+      runAiTurn();
+    }, 250);
+  }
+
   onMount(() => {
+    if (isAi) {
+      playerTeam = 'blue';
+      activeTeam = 'blue';
+      gameStatus = 'playing';
+
+      return () => {
+        if (aiTimer) clearTimeout(aiTimer);
+      };
+    }
+
     if (isPassAndPlay) {
       activeTeam = 'blue';
       return;
@@ -155,7 +199,7 @@
   }
 
   function handleTileClick(tile: ITile): void {
-    if (winner || !activeTeam || (isOnline && !isMyTurn)) return;
+    if (winner || !activeTeam || (!isPassAndPlay && !isMyTurn)) return;
 
     const isLegalTarget = legalMoves.some(
       (move) => move.col === tile.col && move.row === tile.row
@@ -183,11 +227,18 @@
       }
 
       board.movePiece(selectedPiece.col, selectedPiece.row, tile.col, tile.row);
+      board = Board.fromState(board.getState());
       clearSelection();
+      boardView?.refresh();
       winner = board.checkWinCondition().winner ?? null;
 
-      if (!winner && isPassAndPlay) {
-        activeTeam = activeTeam === 'blue' ? 'red' : 'blue';
+      if (!winner) {
+        if (isAi) {
+          activeTeam = 'red';
+          scheduleAiTurn();
+        } else if (isPassAndPlay) {
+          activeTeam = activeTeam === 'blue' ? 'red' : 'blue';
+        }
       }
       return;
     }
@@ -223,6 +274,8 @@
         <h1 class="text-lg font-black uppercase tracking-tight">{gameId}</h1>
         {#if isPassAndPlay}
           <p class="mt-1 inline-block border-2 border-[#17130f] bg-[#f6c945] px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.15em]">Pass &amp; play</p>
+        {:else if isAi}
+          <p class="mt-1 inline-block border-2 border-[#17130f] bg-[#cfe3fa] px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.15em]">vs AI</p>
         {:else}
           <p class="mt-1 inline-block border-2 border-[#17130f] bg-[#2a9d8f] px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.15em] text-[#fffaf0]">Online</p>
         {/if}

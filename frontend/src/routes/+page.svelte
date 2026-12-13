@@ -64,6 +64,10 @@
     void goto(`/game/${generateRoomCode()}?mode=pass-and-play`);
   }
 
+  function startAiMatch(): void {
+    void goto(`/game/${generateRoomCode()}?mode=ai`);
+  }
+
   function joinGame(event: SubmitEvent): void {
     event.preventDefault();
     const cleanedRoomCode = roomCodeInput.trim().toUpperCase();
@@ -166,6 +170,14 @@
               class="w-full border-[3px] border-[#17130f] bg-[#f6c945] px-4 py-3 text-sm font-black uppercase tracking-[0.15em] shadow-[4px_4px_0_#17130f] transition-transform hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#2a9d8f]"
             >
               Pass &amp; play
+            </button>
+
+            <button
+              type="button"
+              onclick={startAiMatch}
+              class="w-full border-[3px] border-[#17130f] bg-[#cfe3fa] px-4 py-3 text-sm font-black uppercase tracking-[0.15em] shadow-[4px_4px_0_#17130f] transition-transform hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#e4572e]"
+            >
+              Match vs AI
             </button>
 
             {#if !isJoinFormOpen}

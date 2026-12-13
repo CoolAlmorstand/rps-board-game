@@ -1,6 +1,7 @@
 import type { BoardState, IBoard, ITile, IPiece, IPieceType } from "./types.ts";
 
 export * from "./types.ts"
+export * from "./ai.ts"
 
 
 const BACK_ROW_LAYOUT: (IPieceType | null)[] = [
