@@ -57,7 +57,6 @@
   type BoardApi = {
     highlightTile: (col: number, row: number, shouldHighlight?: boolean) => void;
     clearHighlights: () => void;
-    toggleZone: (team: 'blue' | 'red') => void;
     refresh: () => void;
   };
 
@@ -347,22 +346,6 @@
             </button>
           {/if}
 
-          <button
-            type="button"
-            onclick={() => boardView?.toggleZone('blue')}
-            class="flex items-center gap-2 border-2 border-[#17130f] bg-[#fffaf0] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.15em] shadow-[2px_2px_0_#17130f] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17130f]"
-          >
-            <span class="size-2.5 bg-[#2563eb]" aria-hidden="true"></span>
-            Blue zone
-          </button>
-          <button
-            type="button"
-            onclick={() => boardView?.toggleZone('red')}
-            class="flex items-center gap-2 border-2 border-[#17130f] bg-[#fffaf0] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.15em] shadow-[2px_2px_0_#17130f] hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17130f]"
-          >
-            <span class="size-2.5 bg-[#e4572e]" aria-hidden="true"></span>
-            Red zone
-          </button>
         </div>
       </div>
     {:else}

@@ -1,5 +1,11 @@
 <script lang="ts">
   import type { IPieceType, ITile } from '@rps/shared';
+  import paperBlue from '#lib/assets/paper-blue.png';
+  import paperRed from '#lib/assets/paper-red.png';
+  import rockBlue from '#lib/assets/rock-blue.png';
+  import rockRed from '#lib/assets/rock-red.png';
+  import scissorsBlue from '#lib/assets/scissors-blue.png';
+  import scissorsRed from '#lib/assets/scissors-red.png';
 
   interface Props {
     tile: ITile;
@@ -22,32 +28,23 @@
   }: Props = $props();
 
   let isHighlighted = $state(false);
-  let showBlueZone = $state(false);
-  let showRedZone = $state(false);
 
   export function highlightTile(shouldHighlight = true): void {
     isHighlighted = shouldHighlight;
   }
 
-  export function toggleZone(team: 'blue' | 'red'): void {
-    if (team === 'blue') {
-      showBlueZone = !showBlueZone;
-      showRedZone = false;
-      return;
+  const PIECE_TEXTURES: Record<'blue' | 'red', Record<IPieceType, string>> = {
+    blue: {
+      rock: rockBlue,
+      paper: paperBlue,
+      scissors: scissorsBlue
+    },
+    red: {
+      rock: rockRed,
+      paper: paperRed,
+      scissors: scissorsRed
     }
-
-    showRedZone = !showRedZone;
-    showBlueZone = false;
-  }
-
-  const PIECE_LETTERS: Record<IPieceType, string> = {
-    rock: 'R',
-    paper: 'P',
-    scissors: 'S'
   };
-
-  const hasBlueZone = $derived(Object.values(tile.blueZoneOfControl).some(Boolean));
-  const hasRedZone = $derived(Object.values(tile.redZoneOfControl).some(Boolean));
 
   const tileLabel = $derived(
     tile.piece
@@ -63,7 +60,7 @@
   aria-pressed={isSelected}
   data-col={col}
   data-row={row}
-  class="relative grid aspect-square place-items-center border border-[#17130f]/25 outline-none transition-[filter,box-shadow] focus-visible:z-10 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#f6c945] {isDark
+  class="relative grid aspect-square place-items-center border outline-none transition-[filter,box-shadow] focus-visible:z-10 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#f6c945] {isDark
     ? 'bg-[#c9bda6]'
     : 'bg-[#f7f1e3]'}"
   class:ring-4={isSelected}
@@ -71,26 +68,15 @@
   class:ring-[#f6c945]={isSelected}
 >
   {#if isHighlighted}
-    <span class="pointer-events-none absolute inset-0 bg-[#f6c945]/45 ring-4 ring-inset ring-[#17130f]" aria-hidden="true"></span>
-  {/if}
-
-  {#if showBlueZone && hasBlueZone}
-    <span class="absolute left-1 top-1 size-1.5 bg-[#2563eb]" aria-hidden="true"></span>
-  {/if}
-  {#if showRedZone && hasRedZone}
-    <span class="absolute bottom-1 right-1 size-1.5 bg-[#e4572e]" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute inset-0 bg-[#f6c945]/45" aria-hidden="true"></span>
   {/if}
 
   {#if tile.piece}
     <span
-      class="grid size-[72%] place-items-center border-[3px] border-[#17130f] text-[clamp(0.7rem,3.5vw,1.5rem)] font-black leading-none shadow-[2px_2px_0_#17130f] {tile.piece.team ===
-      'blue'
-        ? 'bg-[#2563eb] text-[#fffaf0]'
-        : 'bg-[#e4572e] text-[#fffaf0]'}"
+      class="size-[92%] bg-cover bg-center shadow-[2px_2px_0_#17130f]"
+      style={`background-image: url(${PIECE_TEXTURES[tile.piece.team][tile.piece.type]})`}
       aria-hidden="true"
-    >
-      {PIECE_LETTERS[tile.piece.type]}
-    </span>
+    ></span>
   {/if}
 
   {#if isLegalMove}

@@ -20,7 +20,6 @@
 
   type TileApi = {
     highlightTile: (shouldHighlight?: boolean) => void;
-    toggleZone: (team: 'blue' | 'red') => void;
   };
 
   const displayRows = $derived.by(() => {
@@ -42,7 +41,6 @@
   const legalMoveKeys = $derived(new Set(legalMoves.map((move) => `${move.col}:${move.row}`)));
 
   let tileRefs = $state<Record<string, TileApi | undefined>>({});
-  let activeZone = $state<'blue' | 'red' | null>(null);
   let revision = $state(0);
 
   function tileKey(col: number, row: number): string {
@@ -61,28 +59,6 @@
 
   export function refresh(): void {
     revision += 1;
-  }
-
-  export function toggleZone(team: 'blue' | 'red'): void {
-    if (activeZone === team) {
-      for (const tile of Object.values(tileRefs)) {
-        tile?.toggleZone(team);
-      }
-      activeZone = null;
-      return;
-    }
-
-    if (activeZone) {
-      for (const tile of Object.values(tileRefs)) {
-        tile?.toggleZone(activeZone);
-      }
-    }
-
-    for (const tile of Object.values(tileRefs)) {
-      tile?.toggleZone(team);
-    }
-
-    activeZone = team;
   }
 </script>
 
